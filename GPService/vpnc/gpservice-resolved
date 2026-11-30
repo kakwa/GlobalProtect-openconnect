@@ -1,0 +1,16 @@
+# Installed by GlobalProtect-openconnect. vpnc-script sources this hook on connect
+# and disconnect, before it sets or restores the DNS servers.
+#
+# vpnc-script gives the VPN's DNS servers to systemd-resolved only when the hosts
+# line of /etc/nsswitch.conf lists "resolve", which Ubuntu's does not. Otherwise
+# it writes them into /etc/resolv.conf, a symlink to systemd-resolved's stub file,
+# and systemd-resolved rewrites that file whenever an interface changes (for
+# example when Docker starts a container): the VPN's host names stop resolving
+# while the Tunnel stays up. For the GlobalProtect Tunnel (gpd0, see
+# openconnect-args in /etc/gpservice/gp.conf) the DNS servers go to
+# systemd-resolved, on the Tunnel interface, whenever it is running.
+
+if [ "$TUNDEV" = gpd0 ] && [ -x /usr/bin/resolvectl ] && /usr/bin/resolvectl status >/dev/null 2>&1; then
+	MODIFYRESOLVCONF=modify_resolved_manager
+	RESTORERESOLVCONF=restore_resolved_manager
+fi
