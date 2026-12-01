@@ -101,6 +101,11 @@ bool switchTimeoutRestoresPreviousGateway(ConnectionState stateAfterTimeout)
         || stateAfterTimeout == ConnectionState::Reconnecting;
 }
 
+bool switchTimeoutKeepsWaiting(ConnectionState stateFromVpn)
+{
+    return stateFromVpn == ConnectionState::Disconnecting;
+}
+
 QString shieldResource(Shield shield)
 {
     switch (shield) {

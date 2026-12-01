@@ -105,6 +105,7 @@ private:
 
     void initSystemTrayIcon();
     void initVpnStatus();
+    ConnectionState stateFromVpn() const;
     void populateGateways();
     void populateGatewayMenu(const QList<GPGateway> &gateways, const GPGateway &current);
     void populateGatewayInput(const QList<GPGateway> &gateways, const GPGateway &current);

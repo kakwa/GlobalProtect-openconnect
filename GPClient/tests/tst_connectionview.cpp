@@ -261,6 +261,28 @@ private slots:
         QCOMPARE(switchTimeoutRestoresPreviousGateway(state), restores);
     }
 
+    // The old Tunnel is still closing when the fallback timer fires (a slow logout or
+    // vpnc-script teardown): the switch waits for it instead of being dropped.
+    void switchTimeoutKeepsWaitingWhileOldTunnelCloses_data()
+    {
+        QTest::addColumn<ConnectionState>("state");
+        QTest::addColumn<bool>("keepsWaiting");
+
+        QTest::newRow("Disconnecting") << ConnectionState::Disconnecting << true;
+        QTest::newRow("Connected") << ConnectionState::Connected << false;
+        QTest::newRow("Connecting") << ConnectionState::Connecting << false;
+        QTest::newRow("Reconnecting") << ConnectionState::Reconnecting << false;
+        QTest::newRow("Disconnected") << ConnectionState::Disconnected << false;
+    }
+
+    void switchTimeoutKeepsWaitingWhileOldTunnelCloses()
+    {
+        QFETCH(ConnectionState, state);
+        QFETCH(bool, keepsWaiting);
+
+        QCOMPARE(switchTimeoutKeepsWaiting(state), keepsWaiting);
+    }
+
     // The resource must exist and render, and be the right colour: grey, amber, green.
     void shieldRendersInItsColour_data()
     {

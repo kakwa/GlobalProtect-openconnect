@@ -184,21 +184,26 @@ void GPClient::initSystemTrayIcon()
 }
 
 void GPClient::initVpnStatus() {
-    int status = vpn->status();
+    // If the Tunnel was already up when the client started, its real start time is
+    // unknown, so the timer counts from now.
+    updateConnectionStatus(stateFromVpn());
+}
 
-    if (status == 1) {
-        updateConnectionStatus(ConnectionState::Connecting);
-    } else if (status == 2) {
-        // The Tunnel was already up when the client started; its real start time is
-        // unknown, so the timer counts from now.
-        updateConnectionStatus(ConnectionState::Connected);
-    } else if (status == 3) {
-        updateConnectionStatus(ConnectionState::Disconnecting);
-    } else if (status == 4) {
+// The state matching the status the VPN service reports.
+ConnectionState GPClient::stateFromVpn() const
+{
+    switch (vpn->status()) {
+    case 1:
+        return ConnectionState::Connecting;
+    case 2:
+        return ConnectionState::Connected;
+    case 3:
+        return ConnectionState::Disconnecting;
+    case 4:
         // The Tunnel was lost and openconnect is retrying.
-        updateConnectionStatus(ConnectionState::Reconnecting);
-    } else {
-        updateConnectionStatus(ConnectionState::Disconnected);
+        return ConnectionState::Reconnecting;
+    default:
+        return ConnectionState::Disconnected;
     }
 }
 
@@ -697,12 +702,19 @@ void GPClient::onVPNReconnecting()
 
 // The old Tunnel never reported going down during a Gateway switch: show what the
 // VPN service reports instead of "Switching Gateway..." forever. A Tunnel still up runs
-// on the previous Gateway, so that one becomes current again.
+// on the previous Gateway, so that one becomes current again. A Tunnel still closing
+// will go down, so the switch waits for it.
 void GPClient::onSwitchTimeout()
 {
     if (state == ConnectionState::SwitchingGateway && tunnelStartedAt.isValid()) {
         LOGW << "The Tunnel did not go down for the Gateway switch, reading the VPN status again.";
-        initVpnStatus();
+        const ConnectionState vpnState = stateFromVpn();
+        if (switchTimeoutKeepsWaiting(vpnState)) {
+            LOGW << "The Tunnel is still closing, waiting for it before switching Gateway.";
+            switchTimeout->start();
+            return;
+        }
+        updateConnectionStatus(vpnState);
         if (switchTimeoutRestoresPreviousGateway(state)) {
             LOGW << "The Tunnel is still on the Gateway " << gatewayBeforeSwitch.name() << ", restoring it as the current Gateway.";
             setCurrentGateway(gatewayBeforeSwitch);
