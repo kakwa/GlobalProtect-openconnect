@@ -16,3 +16,13 @@ target_include_directories(tst_tunnelevent PRIVATE ${CMAKE_SOURCE_DIR}/GPService
 target_link_libraries(tst_tunnelevent Qt6::Test Qt6::Core)
 add_test(NAME tst_tunnelevent COMMAND tst_tunnelevent)
 set_tests_properties(tst_tunnelevent PROPERTIES TIMEOUT 60)
+
+# Tests for the buffer that splits openconnect output into lines to match and text to log.
+add_executable(tst_openconnectoutput
+    tst_openconnectoutput.cpp
+    ../openconnectoutput.cpp
+)
+target_include_directories(tst_openconnectoutput PRIVATE ${CMAKE_SOURCE_DIR}/GPService)
+target_link_libraries(tst_openconnectoutput Qt6::Test Qt6::Core)
+add_test(NAME tst_openconnectoutput COMMAND tst_openconnectoutput)
+set_tests_properties(tst_openconnectoutput PROPERTIES TIMEOUT 60)

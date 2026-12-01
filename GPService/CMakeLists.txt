@@ -33,6 +33,8 @@ add_executable(gpservice
     gpservice.cpp
     tunnelevent.h
     tunnelevent.cpp
+    openconnectoutput.h
+    openconnectoutput.cpp
     main.cpp
     ${gpservice_GENERATED_SOURCES}
 )

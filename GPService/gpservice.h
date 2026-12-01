@@ -3,6 +3,9 @@
 
 #include <QtCore/QObject>
 #include <QtCore/QProcess>
+#include <QtCore/QTimer>
+
+#include "openconnectoutput.h"
 
 static QList<QString> binaryPaths = QList<QString>() <<
     "/usr/local/bin/openconnect" <<
@@ -47,9 +50,12 @@ private slots:
     void onProcessError(QProcess::ProcessError error);
     void onProcessOutput();
     void onProcessFinished(int exitCode, QProcess::ExitStatus exitStatus);
+    void onPartialLineTimeout();
 
 private:
     QProcess *openconnect;
+    OpenconnectOutput output;
+    QTimer *partialLineTimer;  // logs an unfinished line, such as a prompt, once openconnect goes quiet
     bool aboutToQuit = false;
     int vpnStatus = GPService::VpnNotConnected;
 
