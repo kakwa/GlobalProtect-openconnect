@@ -3,6 +3,9 @@
 ./scripts/build.sh
 
 sudo ./cmakew --install build
+# The install writes its manifest into the build tree as root; give it back, so
+# later builds and ./scripts/check-install.sh can write it.
+sudo chown "$(id -u):$(id -g)" build/install_manifest.txt
 
 sudo systemctl enable gpservice.service
 sudo systemctl daemon-reload

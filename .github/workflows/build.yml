@@ -33,12 +33,22 @@ jobs:
       - uses: actions/checkout@v5
         with:
           submodules: recursive
+          # The whitespace check diffs against main, so it needs the history.
+          fetch-depth: 0
+
+      - name: Check whitespace of added lines
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          ./scripts/check-whitespace.sh "origin/${GITHUB_BASE_REF:-main}"
 
       - name: Build
         run: ./scripts/build.sh
 
       - name: Test
         run: ./scripts/test.sh
+
+      - name: Check installed files
+        run: ./scripts/check-install.sh
 
       - name: Check linked libraries
         run: test $(ldd build/GPClient/gpclient | grep 'not found' | wc -l) -eq 0
