@@ -79,14 +79,19 @@ SwitchLogin switchLoginFor(const QString &portalAuthCookie)
     return portalAuthCookie.isEmpty() ? SwitchLogin::PortalThenGateway : SwitchLogin::Gateway;
 }
 
-GPGateway switchTargetAfterPortalLogin(const QList<GPGateway> &portalConfigGateways, const QString &pickedName, const GPGateway &preferred)
+std::optional<GPGateway> findGateway(const QList<GPGateway> &gateways, const QString &name)
 {
-    for (const GPGateway &g : portalConfigGateways) {
-        if (g.name() == pickedName) {
+    for (const GPGateway &g : gateways) {
+        if (g.name() == name) {
             return g;
         }
     }
-    return preferred;
+    return std::nullopt;
+}
+
+GPGateway switchTargetAfterPortalLogin(const QList<GPGateway> &portalConfigGateways, const QString &pickedName, const GPGateway &preferred)
+{
+    return findGateway(portalConfigGateways, pickedName).value_or(preferred);
 }
 
 bool switchTimeoutRestoresPreviousGateway(ConnectionState stateAfterTimeout)

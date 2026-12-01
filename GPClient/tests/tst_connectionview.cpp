@@ -222,6 +222,23 @@ private slots:
         QCOMPARE(g.name(), QString("Paris"));
     }
 
+    // The Switch Gateway menu picks a Gateway by name among the current Portal's Gateways.
+    void findsGatewayByName()
+    {
+        const std::optional<GPGateway> g = findGateway({ berlin(), paris(), tokyo() }, "Paris");
+
+        QVERIFY(g.has_value());
+        QCOMPARE(g->address(), QString("paris.example.com"));
+    }
+
+    // A name from another Portal's Gateways, or the menu's "<None>" entry, finds nothing.
+    void findsNoGatewayForUnknownName()
+    {
+        QVERIFY(!findGateway({ berlin(), paris() }, "Tokyo").has_value());
+        QVERIFY(!findGateway({ berlin(), paris() }, QString()).has_value());
+        QVERIFY(!findGateway({}, "Paris").has_value());
+    }
+
     // The switch fallback timer read the VPN status: while the old Tunnel is still up
     // (or coming up) it runs on the previous Gateway, which becomes current again.
     void switchTimeoutWithOldTunnelUp_data()

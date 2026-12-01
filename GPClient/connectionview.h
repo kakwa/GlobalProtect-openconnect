@@ -4,6 +4,8 @@
 #include <QtCore/QString>
 #include <QtCore/QStringList>
 
+#include <optional>
+
 #include "gpgateway.h"
 
 // Where the client is in its connection lifecycle. The window holds exactly one.
@@ -73,6 +75,10 @@ enum class SwitchLogin {
 // A Gateway accepts the Portal Auth Cookie of the last Portal login, so the switch is
 // silent; without one it answers with a new SAML Login, so the Portal login runs first.
 SwitchLogin switchLoginFor(const QString &portalAuthCookie);
+
+// The Gateway with the given name, if the list has one. Gateway pickers name the
+// Gateway rather than give its position, so a pick never lands on another Portal's list.
+std::optional<GPGateway> findGateway(const QList<GPGateway> &gateways, const QString &name);
 
 // The Gateway a switch logs in to after its Portal login: the picked one if the new
 // Portal Config still lists it, otherwise the preferred one, as a normal Portal login.

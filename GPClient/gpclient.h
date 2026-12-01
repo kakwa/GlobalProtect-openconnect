@@ -111,7 +111,7 @@ private:
     void updateConnectionStatus(ConnectionState newState);
     void updateUnlessSwitching(ConnectionState newState);
     qint64 tunnelSeconds() const;
-    void switchGateway(int index);
+    void switchGateway(const QString &name);
     void showView(VisibleView view);
 
     void portalLogin();
