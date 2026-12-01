@@ -41,6 +41,20 @@ target_link_libraries(tst_clientos Qt6::Test Qt6::Core)
 add_test(NAME tst_clientos COMMAND tst_clientos)
 set_tests_properties(tst_clientos PROPERTIES TIMEOUT 60)
 
+# Tests that the client log folder and files are private to the user.
+add_executable(tst_privatelog
+    tst_privatelog.cpp
+    ../privatelog.cpp
+)
+add_dependencies(tst_privatelog plog-${PROJECT_NAME})
+target_include_directories(tst_privatelog PRIVATE
+    ${CMAKE_SOURCE_DIR}/GPClient
+    ${plog_INCLUDE_DIR}
+)
+target_link_libraries(tst_privatelog Qt6::Test Qt6::Core)
+add_test(NAME tst_privatelog COMMAND tst_privatelog)
+set_tests_properties(tst_privatelog PROPERTIES TIMEOUT 60)
+
 # Tests for the request helper that every Portal and Gateway request goes through.
 find_program(OPENSSL_EXECUTABLE openssl)
 if (NOT OPENSSL_EXECUTABLE)

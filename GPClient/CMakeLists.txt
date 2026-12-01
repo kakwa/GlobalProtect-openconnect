@@ -26,6 +26,7 @@ add_executable(gpclient
     gphelper.cpp
     loginparams.cpp
     main.cpp
+    privatelog.cpp
     standardloginwindow.cpp
     portalauthenticator.cpp
     portalconfigresponse.cpp

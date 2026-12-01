@@ -1,13 +1,12 @@
 #include <QtCore/QObject>
 #include <QtCore/QString>
 #include <QtCore/QStandardPaths>
-#include <QtCore/QDir>
 #include <plog/Log.h>
 #include <plog/Init.h>
 #include <plog/Appenders/ColorConsoleAppender.h>
-#include <plog/Appenders/RollingFileAppender.h>
 #include <plog/Formatters/TxtFormatter.h>
 
+#include "privatelog.h"
 #include "singleapplication.h"
 #include "gpclient.h"
 #include "vpn_dbus.h"
@@ -26,11 +25,12 @@ int main(int argc, char *argv[])
     // The same log also goes to a rotating file (3 files of 1 MB each), so the
     // openconnect messages relayed by the service are kept when the client is started
     // from the desktop. No QApplication exists yet, so the path uses the generic cache
-    // directory rather than one derived from the application name.
+    // directory rather than one derived from the application name. The folder and the
+    // files are private to the user (see privatelog.h).
     const QString logDir = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/gpclient";
-    QDir().mkpath(logDir);
-    const std::string logFile = QString(logDir + "/gpclient.log").toStdString();
-    plog::RollingFileAppender<plog::TxtFormatter> fileAppender(logFile.c_str(), 1000 * 1000, 3);
+    makeLogDirPrivate(logDir);
+    const QString logFile = logDir + "/gpclient.log";
+    PrivateRollingFileAppender fileAppender(logFile, 1000 * 1000, 3);
 
     plog::init(plog::debug, &consoleAppender).addAppender(&fileAppender);
 
