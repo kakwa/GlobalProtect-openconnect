@@ -38,6 +38,12 @@ find_package(Qt6Keychain REQUIRED)
 
 add_subdirectory(3rdparty/qt-unix-signals)
 add_subdirectory(3rdparty/inih)
+
+# A switch over an enum must handle every value, so adding a state (such as a new
+# ConnectionState) fails the build until each switch handles it. Only the project's
+# own code below; the 3rdparty code above keeps its own warnings.
+add_compile_options(-Wswitch -Werror=switch)
+
 add_subdirectory(GPService)
 add_subdirectory(GPClient)
 add_dependencies(gpclient gpservice)
