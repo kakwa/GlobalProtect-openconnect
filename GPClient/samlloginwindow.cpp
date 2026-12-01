@@ -175,7 +175,8 @@ void SAMLLoginWindow::onLoadFinished()
 
 void SAMLLoginWindow::handleHtml(const QString &html)
 {
-    if (destroying || done || failed) {
+    // An empty result is no answer (see CODING_STANDARDS.md), not a page to show.
+    if (destroying || done || failed || html.isEmpty()) {
         return;
     }
 
