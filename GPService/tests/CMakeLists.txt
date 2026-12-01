@@ -26,3 +26,13 @@ target_include_directories(tst_openconnectoutput PRIVATE ${CMAKE_SOURCE_DIR}/GPS
 target_link_libraries(tst_openconnectoutput Qt6::Test Qt6::Core)
 add_test(NAME tst_openconnectoutput COMMAND tst_openconnectoutput)
 set_tests_properties(tst_openconnectoutput PROPERTIES TIMEOUT 60)
+
+# Tests that one openconnect process is reported as disconnected exactly once.
+add_executable(tst_processerror
+    tst_processerror.cpp
+    ../processerror.cpp
+)
+target_include_directories(tst_processerror PRIVATE ${CMAKE_SOURCE_DIR}/GPService)
+target_link_libraries(tst_processerror Qt6::Test Qt6::Core)
+add_test(NAME tst_processerror COMMAND tst_processerror)
+set_tests_properties(tst_processerror PROPERTIES TIMEOUT 60)

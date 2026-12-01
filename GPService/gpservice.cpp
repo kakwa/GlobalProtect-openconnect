@@ -8,6 +8,7 @@
 #include "INIReader.h"
 #include "gpservice.h"
 #include "gpserviceadaptor.h"
+#include "processerror.h"
 #include "tunnelevent.h"
 
 GPService::GPService(QObject *parent)
@@ -202,8 +203,12 @@ void GPService::onProcessStarted()
 void GPService::onProcessError(QProcess::ProcessError error)
 {
     log("Error occurred: " + QVariant::fromValue(error).toString());
-    vpnStatus = GPService::VpnNotConnected;
-    emit disconnected();
+    // A crash also ends in onProcessFinished, which reports the disconnect: reporting
+    // it here too would end a Gateway switch while the new Gateway login runs.
+    if (errorEndsProcess(error)) {
+        vpnStatus = GPService::VpnNotConnected;
+        emit disconnected();
+    }
 }
 
 // Matches whole lines only: a line split across two reads stays buffered until its
